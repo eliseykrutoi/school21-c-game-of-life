@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="222" viewBox="0 0 960 222" role="img" aria-labelledby="title desc">
+  <title id="title">A glider moves one cell diagonally in four generations</title>
+  <desc id="desc">The five live cells return to their starting shape one row down and one column right.</desc>
+  <defs>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <rect x="2" y="2" width="22" height="22" rx="4" fill="#24354b"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="222" rx="16" fill="#0f1b2b"/>
+  <g transform="translate(31 28)" fill="#6ee7c1">
+    <rect width="130" height="130" fill="url(#grid)"/>
+    <rect x="28" y="2" width="22" height="22" rx="4"/>
+    <rect x="54" y="28" width="22" height="22" rx="4"/>
+    <rect x="2" y="54" width="22" height="22" rx="4"/>
+    <rect x="28" y="54" width="22" height="22" rx="4"/>
+    <rect x="54" y="54" width="22" height="22" rx="4"/>
+    <text x="65" y="166" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" letter-spacing="2">GEN 0</text>
+    <path d="M151 65h20m-7-7 7 7-7 7" fill="none" stroke="#7993ae" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(223 28)" fill="#a5c8ff">
+    <rect width="130" height="130" fill="url(#grid)"/>
+    <rect x="2" y="28" width="22" height="22" rx="4"/>
+    <rect x="54" y="28" width="22" height="22" rx="4"/>
+    <rect x="28" y="54" width="22" height="22" rx="4"/>
+    <rect x="54" y="54" width="22" height="22" rx="4"/>
+    <rect x="28" y="80" width="22" height="22" rx="4"/>
+    <text x="65" y="166" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" letter-spacing="2">GEN 1</text>
+    <path d="M151 65h20m-7-7 7 7-7 7" fill="none" stroke="#7993ae" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(415 28)" fill="#a5c8ff">
+    <rect width="130" height="130" fill="url(#grid)"/>
+    <rect x="54" y="28" width="22" height="22" rx="4"/>
+    <rect x="2" y="54" width="22" height="22" rx="4"/>
+    <rect x="54" y="54" width="22" height="22" rx="4"/>
+    <rect x="28" y="80" width="22" height="22" rx="4"/>
+    <rect x="54" y="80" width="22" height="22" rx="4"/>
+    <text x="65" y="166" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" letter-spacing="2">GEN 2</text>
+    <path d="M151 65h20m-7-7 7 7-7 7" fill="none" stroke="#7993ae" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(607 28)" fill="#a5c8ff">
+    <rect width="130" height="130" fill="url(#grid)"/>
+    <rect x="28" y="28" width="22" height="22" rx="4"/>
+    <rect x="54" y="54" width="22" height="22" rx="4"/>
+    <rect x="80" y="54" width="22" height="22" rx="4"/>
+    <rect x="28" y="80" width="22" height="22" rx="4"/>
+    <rect x="54" y="80" width="22" height="22" rx="4"/>
+    <text x="65" y="166" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" letter-spacing="2">GEN 3</text>
+    <path d="M151 65h20m-7-7 7 7-7 7" fill="none" stroke="#7993ae" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(799 28)" fill="#6ee7c1">
+    <rect width="130" height="130" fill="url(#grid)"/>
+    <rect x="54" y="28" width="22" height="22" rx="4"/>
+    <rect x="80" y="54" width="22" height="22" rx="4"/>
+    <rect x="28" y="80" width="22" height="22" rx="4"/>
+    <rect x="54" y="80" width="22" height="22" rx="4"/>
+    <rect x="80" y="80" width="22" height="22" rx="4"/>
+    <text x="65" y="166" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" letter-spacing="2">GEN 4</text>
+  </g>
+</svg>

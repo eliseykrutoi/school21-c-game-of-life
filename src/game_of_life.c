@@ -1,165 +1,77 @@
+#define _POSIX_C_SOURCE 200809L
 #include <ncurses.h>
 #include <stdio.h>
-#include <stdlib.h>
+#include <unistd.h>
 
-#define HEIGHT 25
-#define WIDTH 80
+#include "life.h"
 
-int count_neighbors(const int field[HEIGHT][WIDTH], int row, int column);
-int is_alive(const int field[HEIGHT][WIDTH], int row, int column);
-void field_transition(const int source[HEIGHT][WIDTH], int destination[HEIGHT][WIDTH]);
-void next_generation(const int field[HEIGHT][WIDTH], int next_field[HEIGHT][WIDTH]);
-void print_field(const int field[HEIGHT][WIDTH], int generation);
-void clear_field(int field[HEIGHT][WIDTH]);
-void read_field_from_file(int field[HEIGHT][WIDTH]);
-void handleKeys(int* delay, int* isRunning);
+enum { MIN_DELAY = 10, MAX_DELAY = 500, START_DELAY = 150, STEP = 10 };
 
-int main() {
-    int field[HEIGHT][WIDTH];
-
-    read_field_from_file(field);
-
-    if (freopen("/dev/tty", "r", stdin) != NULL) {
-        initscr();
-        cbreak();
-        noecho();
-        nodelay(stdscr, TRUE);
-        keypad(stdscr, TRUE);
-
-        int delay = 150;
-        int isRunning = 1;
-        int generation = 0;
-
-        while (isRunning) {
-            handleKeys(&delay, &isRunning);
-
-            if (isRunning) {
-                int next_field[HEIGHT][WIDTH];
-
-                print_field(field, generation);
-                next_generation(field, next_field);
-                field_transition(next_field, field);
-            }
-            generation++;
-
-            napms(delay);
-        }
-
-        endwin();
-    }
-
-    return 0;
-}
-
-int count_neighbors(const int field[HEIGHT][WIDTH], int row, int column) {
-    int count = 0;
-
-    for (int step_up_down = -1; step_up_down <= 1; step_up_down++) {
-        for (int step_right_left = -1; step_right_left <= 1; step_right_left++) {
-            if (step_up_down != 0 || step_right_left != 0) {
-                int neighbor_row = (row + step_up_down + HEIGHT) % HEIGHT;
-                int neighbor_column = (column + step_right_left + WIDTH) % WIDTH;
-
-                count += field[neighbor_row][neighbor_column];
+static void print_field(const Field *field, unsigned long generation, int delay, int paused) {
+    erase();
+    if (LINES < HEIGHT + 1 || COLS < WIDTH) {
+        mvprintw(0, 0, "Resize to at least %d x %d. Space quits.", WIDTH, HEIGHT + 1);
+    } else {
+        for (int row = 0; row < HEIGHT; row++) {
+            for (int col = 0; col < WIDTH; col++) {
+                int cell = field->cells[row][col] ? ('o' | A_BOLD) : ('-' | A_DIM);
+                mvaddch(row, col, cell);
             }
         }
+        mvprintw(HEIGHT, 0, "Gen %lu | %d ms | A faster  Z slower  P %s  Space quit",
+                 generation, delay, paused ? "resume" : "pause");
     }
-    return count;
-}
-
-int is_alive(const int field[HEIGHT][WIDTH], int row, int column) {
-    int life = 0;
-    if (field[row][column] == 1) {
-        life = 1;
-    }
-
-    return life;
-}
-
-void field_transition(const int source[HEIGHT][WIDTH], int destination[HEIGHT][WIDTH]) {
-    for (int row = 0; row < HEIGHT; row++) {
-        for (int column = 0; column < WIDTH; column++) {
-            destination[row][column] = source[row][column];
-        }
-    }
-}
-
-void next_generation(const int field[HEIGHT][WIDTH], int next_field[HEIGHT][WIDTH]) {
-    for (int row = 0; row < HEIGHT; row++) {
-        for (int column = 0; column < WIDTH; column++) {
-            int neighbors = count_neighbors(field, row, column);
-
-            if (is_alive(field, row, column)) {
-                if (neighbors == 2 || neighbors == 3) {
-                    next_field[row][column] = 1;
-                } else {
-                    next_field[row][column] = 0;
-                }
-            } else {
-                if (neighbors == 3) {
-                    next_field[row][column] = 1;
-                } else {
-                    next_field[row][column] = 0;
-                }
-            }
-        }
-    }
-}
-
-void print_field(const int field[HEIGHT][WIDTH], int generation) {
-    clear();
-
-    for (int row = 0; row < HEIGHT; row = row + 1) {
-        for (int column = 0; column < WIDTH; column = column + 1) {
-            if (is_alive(field, row, column)) {
-                mvaddch(row, column, 'o');
-            } else {
-                mvaddch(row, column, '-');
-            }
-        }
-    }
-    mvprintw(HEIGHT, 0, "                                GENERATION: %d", generation);
-
     refresh();
 }
 
-void clear_field(int field[HEIGHT][WIDTH]) {
-    for (int row = 0; row < HEIGHT; row++) {
-        for (int column = 0; column < WIDTH; column++) {
-            field[row][column] = 0;
+static void simulate(Field *current, Field *next) {
+    unsigned long generation = 0;
+    int delay = START_DELAY, paused = 0;
+    for (;;) {
+        print_field(current, generation, delay, paused);
+        int ready = LINES >= HEIGHT + 1 && COLS >= WIDTH;
+        timeout(paused || !ready ? -1 : delay);
+        int key = getch();
+        if (key == ' ') break;
+        if ((key == 'a' || key == 'A') && delay > MIN_DELAY) delay -= STEP;
+        if ((key == 'z' || key == 'Z') && delay < MAX_DELAY) delay += STEP;
+        if (key == 'p' || key == 'P') paused = !paused;
+        if (key == ERR && ready && !paused) {
+            next_generation(current, next);
+            Field *old = current;
+            current = next;
+            next = old;
+            generation++;
         }
     }
 }
 
-void read_field_from_file(int field[HEIGHT][WIDTH]) {
-    clear_field(field);
-
-    int row = 0;
-    int column = 0;
-    int check;
-
-    while (row < HEIGHT && (check = getchar()) != EOF) {
-        if (check == '\n') {
-            row++;
-            column = 0;
-        } else if (check == ' ' || check == '\t' || check == '\r') {
-        } else if (column < WIDTH) {
-            if (check == 'o') {
-                field[row][column] = 1;
-            }
-            column++;
-        }
+int main(void) {
+    Field first, second;
+    if (isatty(STDIN_FILENO)) {
+        fputs("Run with a pattern, e.g. ./build/game_of_life < patterns/glider.txt\n", stderr);
+        return 1;
     }
-}
-
-void handleKeys(int* delay, int* isRunning) {
-    int ch = getch();
-
-    if (ch == ' ') {
-        *isRunning = 0;
-    } else if ((ch == 'a' || ch == 'A') && *delay > 10) {
-        *delay -= 10;
-    } else if ((ch == 'z' || ch == 'Z') && *delay < 500) {
-        *delay += 10;
+    if (!read_field(stdin, &first)) {
+        perror("Could not read the initial field");
+        return 1;
     }
+    if (!isatty(STDOUT_FILENO) || !freopen("/dev/tty", "r", stdin)) {
+        fputs("Run the simulation in an interactive terminal.\n", stderr);
+        return 1;
+    }
+
+    SCREEN *screen = newterm(NULL, stdout, stdin);
+    if (!screen) {
+        fputs("Could not initialize ncurses. Check your TERM setting.\n", stderr);
+        return 1;
+    }
+    cbreak();
+    noecho();
+    curs_set(0);
+    keypad(stdscr, TRUE);
+    simulate(&first, &second);
+    endwin();
+    delscreen(screen);
+    return 0;
 }
